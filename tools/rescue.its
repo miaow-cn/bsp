@@ -1,0 +1,45 @@
+/dts-v1/;
+
+/ {
+	description = "FK743M5-XIH6 rescue";
+	#address-cells = <1>;
+
+	images {
+		kernel {
+			description = "Linux zImage";
+			data = /incbin/("../build/linux/arch/arm/boot/zImage");
+			type = "kernel";
+			arch = "arm";
+			os = "linux";
+			compression = "none";
+			load = <0xc0008000>;
+			entry = <0xc0008000>;
+			hash { algo = "sha256"; };
+		};
+		fdt {
+			data = /incbin/("../build/linux/arch/arm/boot/dts/st/stm32h743-fk743m5-xih6.dtb");
+			type = "flat_dt";
+			arch = "arm";
+			compression = "none";
+			load = <0xc1000000>;
+			hash { algo = "sha256"; };
+		};
+		ramdisk {
+			data = /incbin/("../build/buildroot/images/rootfs.cpio.gz");
+			type = "ramdisk";
+			arch = "arm";
+			os = "linux";
+			compression = "none";
+			load = <0xc1100000>;
+			hash { algo = "sha256"; };
+		};
+	};
+	configurations {
+		default = "rescue";
+		rescue {
+			kernel = "kernel";
+			fdt = "fdt";
+			ramdisk = "ramdisk";
+		};
+	};
+};

@@ -1,0 +1,154 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "uboot config",
+			"type": "shell",
+			"command": "make -C \"${workspaceFolder}/u-boot\" O=\"${workspaceFolder}/build/uboot\" ARCH=arm CROSS_COMPILE=arm-linux-gnu- fk743m5-xih6_defconfig",
+			"problemMatcher": []
+		},
+		{
+			"label": "uboot build",
+			"type": "shell",
+			"command": "make -C \"${workspaceFolder}/u-boot\" O=\"${workspaceFolder}/build/uboot\" ARCH=arm CROSS_COMPILE=arm-linux-gnu- -j\"$(nproc)\"",
+			"options": {
+				"env": {
+					"HOSTCFLAGS": "-I\"${workspaceFolder}/build/host-openssl3/usr/include\"",
+					"HOSTLDFLAGS": "-L\"${workspaceFolder}/build/host-openssl3/usr/lib64\""
+				}
+			},
+			"problemMatcher": [
+				"$gcc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "uboot flash",
+			"type": "process",
+			"command": "JFlashExe",
+			"args": [
+				"-jflashlog${workspaceFolder}/build/uboot/jflash.log",
+				"-openprj${workspaceFolder}/jlink/u-boot.jflash",
+				"-open${workspaceFolder}/build/uboot/u-boot-dtb.bin,0x08000000",
+				"-auto",
+				"-exit"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "uboot clean",
+			"type": "shell",
+			"command": "make -C \"${workspaceFolder}/u-boot\" O=\"${workspaceFolder}/build/uboot\" ARCH=arm CROSS_COMPILE=arm-linux-gnu- clean",
+			"problemMatcher": []
+		},
+		{
+			"label": "uboot distclean",
+			"type": "shell",
+			"command": "make -C \"${workspaceFolder}/u-boot\" O=\"${workspaceFolder}/build/uboot\" ARCH=arm CROSS_COMPILE=arm-linux-gnu- distclean",
+			"problemMatcher": []
+		},
+		{
+			"label": "linux config",
+			"type": "shell",
+			"command": "make -C \"${workspaceFolder}/linux\" O=\"${workspaceFolder}/build/linux\" ARCH=arm CROSS_COMPILE=arm-linux-gnu- fk743m5-xih6_defconfig",
+			"problemMatcher": []
+		},
+		{
+			"label": "linux build",
+			"type": "shell",
+			"command": "make -C \"${workspaceFolder}/linux\" O=\"${workspaceFolder}/build/linux\" ARCH=arm CROSS_COMPILE=arm-linux-gnu- -j\"$(nproc)\" zImage st/stm32h743-fk743m5-xih6.dtb",
+			"problemMatcher": [
+				"$gcc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "linux load sdram",
+			"type": "shell",
+			"command": "python3 tools/prepare-sdram.py linux && JLinkExe -device STM32H743XI -if SWD -speed 16000 -AutoConnect 0 -NoGui 1 -ExitOnError 1 -Log build/linux/linux-sdram.log -CommandFile jlink/linux-sdram.jlink",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "linux clean",
+			"type": "shell",
+			"command": "make -C \"${workspaceFolder}/linux\" O=\"${workspaceFolder}/build/linux\" ARCH=arm CROSS_COMPILE=arm-linux-gnu- clean",
+			"problemMatcher": []
+		},
+		{
+			"label": "linux distclean",
+			"type": "shell",
+			"command": "make -C \"${workspaceFolder}/linux\" O=\"${workspaceFolder}/build/linux\" ARCH=arm CROSS_COMPILE=arm-linux-gnu- distclean",
+			"problemMatcher": []
+		},
+		{
+			"label": "buildroot config",
+			"type": "shell",
+			"command": "make -C \"${workspaceFolder}/buildroot\" O=\"${workspaceFolder}/build/buildroot\" fk743m5-xih6_defconfig",
+			"problemMatcher": []
+		},
+		{
+			"label": "buildroot build",
+			"type": "shell",
+			"command": "make -C \"${workspaceFolder}/buildroot\" O=\"${workspaceFolder}/build/buildroot\" -j\"$(nproc)\"",
+			"problemMatcher": [
+				"$gcc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "buildroot load sdram",
+			"type": "shell",
+			"command": "python3 tools/prepare-sdram.py rootfs && JLinkExe -device STM32H743XI -if SWD -speed 16000 -AutoConnect 0 -NoGui 1 -ExitOnError 1 -Log build/buildroot/buildroot-sdram.log -CommandFile jlink/buildroot-sdram.jlink",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "buildroot clean",
+			"type": "shell",
+			"command": "make -C \"${workspaceFolder}/buildroot\" O=\"${workspaceFolder}/build/buildroot\" clean",
+			"problemMatcher": []
+		},
+		{
+			"label": "buildroot distclean",
+			"type": "shell",
+			"command": "make -C \"${workspaceFolder}/buildroot\" O=\"${workspaceFolder}/build/buildroot\" distclean",
+			"problemMatcher": []
+		},
+		{
+			"label": "pack images",
+			"type": "shell",
+			"command": "bash tools/pack-boot-images.sh",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "flash sdcard",
+			"type": "process",
+			"command": "sudo",
+			"args": [
+				"-A",
+				"bash",
+				"${workspaceFolder}/tools/make-sd-image.sh",
+				"${input:sdcard-device}"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": []
+		}
+	],
+	"inputs": [
+		{
+			"id": "sdcard-device",
+			"type": "promptString",
+			"description": "SD card device path (e.g. /dev/sda). All data will be erased."
+		}
+	]
+}

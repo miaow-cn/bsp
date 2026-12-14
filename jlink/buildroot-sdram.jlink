@@ -1,0 +1,18 @@
+// Run from the workspace root; task "buildroot load sdram" prepares initramfs.bin.
+// Prerequisite: U-Boot prompt, with SDRAM initialized. Never reset here.
+ExitOnError 1
+exec ForceAttachTarget = 1
+exec InhibitConnectRetries = 1
+exec SetRestartOnClose = 0
+connect
+h
+// Keep raw images separate from SD and SPI staging areas.
+w4 0xC0C10004 0
+loadfile build/buildroot/initramfs.bin 0xC0D00000 noreset
+verifybin build/buildroot/initramfs.bin 0xC0D00000
+loadfile build/buildroot/initramfs-size.bin 0xC0C10000 noreset
+verifybin build/buildroot/initramfs-size.bin 0xC0C10000
+// Disconnect cleanup may halt the core; resume on close only after verification.
+exec SetRestartOnClose = 1
+g
+exit

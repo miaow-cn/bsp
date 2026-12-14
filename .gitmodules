@@ -1,0 +1,9 @@
+[submodule "u-boot"]
+	path = u-boot
+	url = git@github.com:miaow-cn/u-boot.git
+[submodule "linux"]
+	path = linux
+	url = git@github.com:miaow-cn/linux.git
+[submodule "buildroot"]
+	path = buildroot
+	url = git@github.com:miaow-cn/buildroot.git

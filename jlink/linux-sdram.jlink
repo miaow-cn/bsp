@@ -1,0 +1,17 @@
+// Run from the workspace root; task "linux load sdram" prepares the .bin files.
+// Prerequisite: U-Boot prompt, with SDRAM initialized. Never reset here.
+ExitOnError 1
+exec ForceAttachTarget = 1
+exec InhibitConnectRetries = 1
+exec SetRestartOnClose = 0
+connect
+h
+// J-Link handles Cortex-M7 cache coherency; preserve the cache enable state.
+loadfile build/linux/kernel.bin 0xC0800000 noreset
+loadfile build/linux/board.dtb.bin 0xC0C00000 noreset
+verifybin build/linux/kernel.bin 0xC0800000
+verifybin build/linux/board.dtb.bin 0xC0C00000
+// Disconnect cleanup may halt the core; resume on close only after verification.
+exec SetRestartOnClose = 1
+g
+exit
