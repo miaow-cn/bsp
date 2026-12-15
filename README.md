@@ -18,7 +18,8 @@ STM32H743 revision V, LDO/VOS0.
 | PLL1 P / Q / R | 480 / 240 / 480 MHz | PLL1 VCO / 2, / 4, / 2 |
 | PLL2 VCO | 800 MHz | HSE / 5 * 160 |
 | PLL2 R | 200 MHz | PLL2 VCO / 4 |
-| SYSCLK / CPU / SysTick input | 480 MHz | PLL1 P |
+| SYSCLK / CPU | 480 MHz | PLL1 P |
+| Linux SysTick input | 60 MHz | CPU / 8 |
 | AXI / AHB1/2/3/4 / Flash interface | 240 MHz | CPU / 2 |
 | APB1/2/3/4 | 120 MHz | AHB / 2 |
 | APB timers, including TIM5 | 240 MHz | APB * 2 |
