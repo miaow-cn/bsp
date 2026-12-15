@@ -1,20 +1,9 @@
 # FK743M5-XIH6: U-Boot / Linux
 
 STM32H743XIH6 (Cortex-M7, no MMU, 2 MiB on-chip Flash).
-Sources: [U-Boot v2026.10](u-boot/) / [Linux v7.3](linux/).
-See [pin_connection.csv](docs/pin_connection.csv) for board wiring.
+Sources: [U-Boot v2026.10](u-boot/) / [Linux v7.3](linux/) / [Buildroot 2026.11](buildroot/).
 
-## Board prerequisites
-
-- Console: USART1, PA9/TX, PA10/RX, 115200 8N1.
-- SDRAM: W9825G6KH-6I, 32 MiB, 16-bit, 13 row bits, 9 column bits, 4 internal banks, at `0xC0000000`.
-- QSPI: W25Q64JVSSIQ, 8 MiB; CLK=PF10/AF9, NCS=PG6/AF10, IO0..3=PF8/AF10, PF9/AF10, PF7/AF9, PF6/AF9. Bus 0, CS 0, quad transfers. No flash partitions or persistent environment are configured.
-- TF card: SDMMC1, 4-bit, 3.3 V. No card-detect GPIO.
-- User LED: blue, PC13, active-low. Blinks at 2 Hz (250 ms on/off) after U-Boot initialization, before autoboot and the command prompt. Blinking stops when U-Boot hands off to the OS.
-- Display, touch, camera, networking, and USB are not enabled by this port.
-
-Board: [board/fanke/fk743m5-xih6](u-boot/board/fanke/fk743m5-xih6/).
-Device tree: [DTS](u-boot/arch/arm/dts/stm32h743-fk743m5-xih6.dts), [U-Boot additions](u-boot/arch/arm/dts/stm32h743-fk743m5-xih6-u-boot.dtsi).
+Board: [fk743m5-xih6](https://item.taobao.com/item.htm?id=756924691137).
 
 ## Clocks
 
@@ -50,17 +39,24 @@ STM32H743 revision V, LDO/VOS0.
 - SDMMC1 4-bit, up to 50 MHz
 - W25Q64 QSPI NOR quad, up to 120 MHz
 - LED blue, heartbeat
+See [pin_connection.csv](docs/pin_connection.csv) for board wiring.
 
 ## Setup
 
 Fedora 45
+
+Clone recursively:
+
+```bash
+git clone --branch fk743m5-xih6 --recurse-submodules https://github.com/miaow-cn/bsp.git
+```
 
 ```bash
 sudo -A dnf install git make gcc gcc-c++ gcc-arm-linux-gnu binutils-arm-linux-gnu \
   bc bison flex dtc openssl-devel openssl3-libs gnutls-devel ncurses-devel elfutils-libelf-devel \
   python3 python3-devel python3-setuptools python3-pyelftools swig \
   perl findutils diffutils cpio gzip xz lz4 zstd \
-  perl-English perl-ExtUtils-MakeMaker
+  perl-English perl-ExtUtils-MakeMaker perl-open
 ```
 
 U-Boot's host signing tools need the `ENGINE_*` API removed in OpenSSL 4. Fedora's OpenSSL 3 development packages conflict with `openssl-devel`, so extract them locally instead of replacing the system package. Run once from the project root:
