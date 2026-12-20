@@ -181,3 +181,4 @@ The boot order of the uboot is:
 3. SDRAM: raw zImage, DTB and cpio loaded by the jlink.
 4. u-boot prompt if none can be started.
 
+Linux uses the board's USB-C port for kernel logs and login (`ttyGS0` on the board, `ttyACM*` on a Linux host). Use a data-capable cable for the connection.
