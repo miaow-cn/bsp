@@ -1,7 +1,7 @@
-# FK743M5-XIH6: U-Boot / Linux
+# FK743M5-XIH6: U-Boot / linux
 
 STM32H743XIH6 (Cortex-M7, no MMU, 2 MiB on-chip Flash).
-Sources: [U-Boot v2026.10](u-boot/) / [Linux v7.3](linux/) / [Buildroot 2026.11](buildroot/).
+Sources: [U-Boot v2026.10](u-boot/) / [linux v7.3](linux/) / [Buildroot 2026.11](buildroot/).
 
 Board: [fk743m5-xih6](https://item.taobao.com/item.htm?id=756924691137).
 
@@ -19,11 +19,11 @@ STM32H743 revision V, LDO/VOS0.
 | PLL2 VCO | 800 MHz | HSE / 5 * 160 |
 | PLL2 R | 200 MHz | PLL2 VCO / 4 |
 | SYSCLK / CPU | 480 MHz | PLL1 P |
-| Linux SysTick input | 60 MHz | CPU / 8 |
+| linux SysTick input | 60 MHz | CPU / 8 |
 | AXI / AHB1/2/3/4 / Flash interface | 240 MHz | CPU / 2 |
 | APB1/2/3/4 | 120 MHz | AHB / 2 |
 | APB timers, including TIM5 | 240 MHz | APB * 2 |
-| TIM5 counter | uboot 1 MHz; linux 240MHz | TIM5 / 240; TIM5 |
+| TIM5 counter | u-boot 1 MHz; linux 240MHz | TIM5 / 240; TIM5 |
 | USART1 | 120 MHz | APB2 |
 | FMC kernel | 200 MHz | PLL2 R |
 | SDRAM SDCLK | 100 MHz | FMC / 2 |
@@ -66,27 +66,27 @@ U-Boot's host signing tools need the `ENGINE_*` API removed in OpenSSL 4. Fedora
 ./tools/setup-host-openssl3.sh
 ```
 
-Install the [SEGGER Linux package](https://www.segger.com/downloads/jlink/) and its USB udev rules.
+Install the [SEGGER linux package](https://www.segger.com/downloads/jlink/) and its USB udev rules.
 
 ## Build
 
 ### u-boot
 
-In VSCode, run task `uboot config` once to initialize or reset the board configuration. Then run task `uboot build` to build.
-Task `uboot clean` removes build outputs but keeps `.config`. `uboot distclean` also removes `.config`; run `uboot config` again before building.
+In VSCode, run task `u-boot config` once to initialize or reset the board configuration. Then run task `u-boot build` to build.
+Task `u-boot clean` removes build outputs but keeps `.config`. `u-boot distclean` also removes `.config`; run `u-boot config` again before building.
 
 Or run from the project root:
 
 ```bash
 export ARCH=arm CROSS_COMPILE=arm-linux-gnu-
-export U="$PWD/build/uboot"
+export U="$PWD/build/u-boot"
 
 make -C u-boot O="$U" fk743m5-xih6_defconfig
 make -C u-boot O="$U" HOSTCFLAGS="-I\"$PWD/build/host-openssl3/usr/include\"" \
  HOSTLDFLAGS="-L\"$PWD/build/host-openssl3/usr/lib64\"" -j"$(nproc)"
 ```
 
-Outputs in `build/uboot/`: `u-boot-dtb.bin` (image with DTB), `u-boot` (ELF), and `tools/mkimage` (host image tool).
+Outputs in `build/u-boot/`: `u-boot-dtb.bin` (image with DTB), `u-boot` (ELF), and `tools/mkimage` (host image tool).
 
 ### linux
 
@@ -128,13 +128,13 @@ The SDRAM boot is typically used for development purposes, and SD card is recomm
 
 ### u-boot @ onchip flash
 
-Connect the board using jlink and run VSCode task `uboot flash`. 
+Connect the board using jlink and run VSCode task `u-boot flash`. 
 
 Or:
 
 ```bash
 JFlashExe -openprj${workspaceFolder}/jlink/u-boot.jflash \
- -open${workspaceFolder}/build/uboot/u-boot-dtb.bin,0x08000000 \
+ -open${workspaceFolder}/build/u-boot/u-boot-dtb.bin,0x08000000 \
  -auto -exit
 ```
 
@@ -153,7 +153,7 @@ JFlashExe -openprj${workspaceFolder}/jlink/u-boot.jflash \
 Run `pack images` to generate the below 2 packages:
 
 - `build/images/sdcard.img`: MBR, 128 MiB bootable FAT32 `boot`, then the ext4 `rootfs`.
-- `build/images/rescue.itb`: FIT containing Linux, DTB and rescue cpio.
+- `build/images/rescue.itb`: FIT containing linux, DTB and rescue cpio.
 
 Run VSCode task`flash sdcard`.
 
@@ -175,10 +175,10 @@ if fatload mmc 0:1 ${spi_addr_r} /rescue.itb && iminfo ${spi_addr_r} && sf probe
 
 ## Boot
 
-The boot order of the uboot is:
+The boot order of the u-boot is:
 1. SD p1 `/extlinux/extlinux.conf`: read-write ext4 by default, or rescue cpio.
 2. SPI NOR: rescue FIT at offset `0`, maximum `4 MiB`.
 3. SDRAM: raw zImage, DTB and cpio loaded by the jlink.
 4. u-boot prompt if none can be started.
 
-Linux uses the board's USB-C port for kernel logs and login (`ttyGS0` on the board, `ttyACM*` on a Linux host). Use a data-capable cable for the connection.
+u-boot and linux use the board's USB-C port for kernel logs and login (`ttyGS0` on the board, `ttyACM*` on a linux host). Use a data-capable cable for the connection. 
