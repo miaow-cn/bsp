@@ -12,15 +12,16 @@ for source in "$linux/zImage" "$linux/dts/st/stm32h743-fk743m5-xih6.dtb" \
               "$images/rootfs.ext4" "$images/rootfs.cpio.gz"; do
     [[ -s $source ]] || die "Missing build artifact: $source"
 done
-for tool in sfdisk mkfs.vfat mmd mcopy dtc; do
+for tool in sfdisk mkfs.vfat mmd mcopy dtc gzip xz; do
     command -v "$tool" >/dev/null || die "Missing host tool: $tool"
 done
 
 [[ -x build/uboot/tools/mkimage ]] || die "Build U-Boot first (mkimage is required)."
+grep -qx 'CONFIG_RD_XZ=y' build/linux/.config ||
+    die "Rebuild Linux with CONFIG_RD_XZ=y for the rescue initramfs."
 # Match the reserved raw development slots and SD staging ranges.
 (( $(stat -Lc %s "$linux/zImage") <= 0x400000 &&
-   $(stat -Lc %s "$linux/dts/st/stm32h743-fk743m5-xih6.dtb") <= 0x10000 &&
-   $(stat -Lc %s "$images/rootfs.cpio.gz") <= 0x200000 )) ||
+   $(stat -Lc %s "$linux/dts/st/stm32h743-fk743m5-xih6.dtb") <= 0x10000 )) ||
     die "Boot payload exceeds its SDRAM slot."
 
 mib=$((1024 * 1024))
@@ -31,16 +32,21 @@ bytes=$((root_offset * mib + root_bytes))
 
 mkdir -p build/images
 tmp=$(mktemp -d -- build/images/.boot-images.XXXXXXXX)
-trap 'rm -f -- "$tmp/boot.fat" "$tmp/card.img" "$tmp/rescue.itb"; rmdir -- "$tmp"' EXIT
+trap 'rm -f -- "$tmp/boot.fat" "$tmp/card.img" "$tmp/rescue.itb" "$tmp/rootfs.cpio.xz"; rmdir -- "$tmp"' EXIT
 
-build/uboot/tools/mkimage -f tools/rescue.its "$tmp/rescue.itb"
-(( $(stat -c %s "$tmp/rescue.itb") <= 0x400000 )) || die "FIT exceeds the 4 MiB SPI slot."
+gzip -dc -- "$images/rootfs.cpio.gz" |
+    xz --check=crc32 --lzma2=dict=1MiB -c > "$tmp/rootfs.cpio.xz"
+(( $(stat -c %s "$tmp/rootfs.cpio.xz") <= 0x200000 )) ||
+    die "Rescue initramfs exceeds its 2 MiB SDRAM slot."
+build/uboot/tools/mkimage -D "-I dts -O dtb -p 500 -i $tmp" -f tools/rescue.its "$tmp/rescue.itb"
+fit_bytes=$(stat -c %s "$tmp/rescue.itb")
+(( fit_bytes <= 0x400000 )) || die "FIT is $fit_bytes bytes; the SPI slot holds 4194304 bytes (4 MiB)."
 
 truncate -s 128M "$tmp/boot.fat"
 mkfs.vfat -F 32 -n BOOT "$tmp/boot.fat"
 mmd -i "$tmp/boot.fat" ::/extlinux
 mcopy -i "$tmp/boot.fat" -- "$linux/zImage" \
-    "$linux/dts/st/stm32h743-fk743m5-xih6.dtb" "$images/rootfs.cpio.gz" \
+    "$linux/dts/st/stm32h743-fk743m5-xih6.dtb" "$tmp/rootfs.cpio.xz" \
     "$tmp/rescue.itb" ::/
 mcopy -i "$tmp/boot.fat" -- tools/extlinux.conf ::/extlinux/extlinux.conf
 

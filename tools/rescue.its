@@ -25,10 +25,11 @@
 			hash { algo = "sha256"; };
 		};
 		ramdisk {
-			data = /incbin/("../build/buildroot/images/rootfs.cpio.gz");
+			data = /incbin/("rootfs.cpio.xz");
 			type = "ramdisk";
 			arch = "arm";
 			os = "linux";
+			/* Linux unpacks the XZ stream. */
 			compression = "none";
 			load = <0xc1100000>;
 			hash { algo = "sha256"; };
