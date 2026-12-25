@@ -1,3 +1,4 @@
 build/
 docs/
 !docs/pin_connection.csv
+!docs/panel-tests.md
